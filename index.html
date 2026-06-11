@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0f1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Nómina">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230a0f1e'/><text y='.85em' font-size='70' x='15'>💼</text></svg>">
+<title>Mi Nómina</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0a0f1e;
+  --ink2: #111827;
+  --card: #141c2e;
+  --card2: #1a2540;
+  --lime: #c8f135;
+  --cyan: #22d3ee;
+  --orange: #f97316;
+  --purple: #a78bfa;
+  --red: #ef4444;
+  --text: #f0f4ff;
+  --muted: #6b7da8;
+  --border: rgba(255,255,255,0.07);
+  --r: 18px;
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--ink);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(200,241,53,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,241,53,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none; z-index:0;
+}
+
+.orb {
+  position:fixed;
+  width:400px; height:400px;
+  border-radius:50%;
+  background: radial-gradient(circle, rgba(200,241,53,0.08) 0%, transparent 70%);
+  top:-100px; right:-100px;
+  pointer-events:none; z-index:0;
+  animation: pulse 6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { transform:scale(1); opacity:0.6; }
+  50% { transform:scale(1.15); opacity:1; }
+}
+
+.header {
+  position:relative; z-index:10;
+  padding: 36px 20px 28px;
+  background: linear-gradient(180deg, #0d1529 0%, transparent 100%);
+  text-align: center;
+}
+.header-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 3px;
+  color: var(--lime); text-transform: uppercase; margin-bottom: 10px; opacity: 0.9;
+}
+.header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px; letter-spacing: 3px; line-height: 1;
+  background: linear-gradient(135deg, #fff 0%, var(--lime) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.header-sub { font-size: 13px; color: var(--muted); margin-top: 6px; font-weight: 300; }
+
+main {
+  position:relative; z-index:1;
+  padding: 0 16px 60px;
+  max-width: 480px; margin: 0 auto;
+}
+
+/* Section label */
+.slabel {
+  font-size: 10px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--lime);
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.slabel::after {
+  content:''; flex:1; height:1px;
+  background: linear-gradient(90deg, rgba(200,241,53,0.3), transparent);
+}
+
+/* Year selector */
+.year-strip {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 8px; margin-bottom: 28px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 6px;
+}
+.ybtn {
+  background: none; border: none; border-radius: 12px;
+  color: var(--muted); font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px; letter-spacing: 1px; padding: 12px 4px;
+  cursor: pointer; transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+  touch-action: manipulation; -webkit-appearance: none;
+  min-height: 44px;
+}
+.ybtn.on {
+  background: var(--lime); color: var(--ink);
+  box-shadow: 0 0 20px rgba(200,241,53,0.35), 0 4px 12px rgba(0,0,0,0.4);
+  transform: scale(1.05);
+}
+.ybtn:not(.on):active { transform: scale(0.93); }
+
+/* Input cards */
+.icard {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 6px 8px;
+  margin-bottom: 12px; overflow: hidden;
+}
+
+.irow {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px; gap: 12px;
+}
+.irow:not(:last-child) { border-bottom: 1px solid var(--border); }
+
+/* Compact rows for extras */
+.irow-sm {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px; gap: 10px;
+}
+.irow-sm:not(:last-child) { border-bottom: 1px solid var(--border); }
+
+.ilabel { flex: 1; font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.3; }
+.ilabel-sm { flex: 1; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.3; }
+.isub { font-size: 11px; font-weight: 300; color: var(--muted); display: block; margin-top: 2px; }
+
+/* Stepper */
+.stepper {
+  display: flex; align-items: center;
+  background: var(--ink2); border-radius: 50px;
+  border: 1px solid var(--border); overflow: visible;
+  -webkit-overflow-scrolling: touch;
+}
+.stepper-sm {
+  display: flex; align-items: center;
+  background: var(--ink2); border-radius: 50px;
+  border: 1px solid var(--border); overflow: visible;
+  -webkit-overflow-scrolling: touch;
+}
+.sbtn {
+  background: none; border: none; width: 44px; height: 44px;
+  color: var(--lime); font-size: 22px; font-weight: 300;
+  cursor: pointer; display: flex; align-items:center; justify-content:center;
+  transition: background 0.15s; line-height: 1;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  -webkit-appearance: none;
+}
+.sbtn-sm {
+  background: none; border: none; width: 44px; height: 44px;
+  color: var(--lime); font-size: 18px; font-weight: 300;
+  cursor: pointer; display: flex; align-items:center; justify-content:center;
+  transition: background 0.15s; line-height: 1;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  -webkit-appearance: none;
+}
+.sbtn:active, .sbtn-sm:active { background: rgba(200,241,53,0.1); }
+.sval {
+  font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px;
+  color: var(--text); min-width: 46px; text-align: center;
+  background: none; border: none; outline: none; padding: 0;
+  -webkit-appearance: none; touch-action: manipulation;
+}
+.sval-sm {
+  font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 1px;
+  color: var(--text); min-width: 40px; text-align: center;
+  background: none; border: none; outline: none; padding: 0;
+  -webkit-appearance: none; touch-action: manipulation;
+}
+
+/* IRPF */
+.irpf-row { display:flex; align-items:center; gap:10px; padding: 12px 12px 6px; }
+.irpf-input {
+  font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px;
+  color: var(--lime); background: var(--ink2); border: 1px solid var(--border);
+  border-radius: 10px; width: 90px; text-align: center; outline: none; padding: 4px 6px;
+  -webkit-appearance: none; touch-action: manipulation;
+}
+.irpf-pct { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--muted); }
+.slider-wrap { padding: 4px 12px 14px; }
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 5px;
+  background: var(--ink2); border-radius: 3px; outline: none; border: 1px solid var(--border);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--lime);
+  box-shadow: 0 0 12px rgba(200,241,53,0.6); cursor: pointer; transition: transform 0.15s;
+}
+input[type=range]:active::-webkit-slider-thumb { transform:scale(1.2); }
+
+/* Chip */
+.ant-chip {
+  margin: 0 12px 12px; padding: 8px 14px;
+  border-radius: 10px; font-size: 12px; font-weight: 500;
+  transition: all 0.3s; border-left: 3px solid transparent;
+}
+.ant-chip.off { background: rgba(239,68,68,0.08); border-left-color: var(--red); color: #f87171; }
+.ant-chip.on  { background: rgba(200,241,53,0.08); border-left-color: var(--lime); color: var(--lime); }
+
+/* Notice box */
+.notice {
+  margin: 0 4px 10px;
+  padding: 8px 14px;
+  background: rgba(167,139,250,0.08);
+  border-left: 3px solid var(--purple);
+  border-radius: 10px;
+  font-size: 11.5px;
+  color: #c4b5fd;
+  line-height: 1.5;
+}
+
+/* Extras section header */
+.extras-header {
+  padding: 10px 12px 6px;
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--purple); opacity: 0.8;
+}
+
+/* Section separator */
+.sep { height:1px; background: var(--border); margin: 2px 0; }
+
+/* Go button */
+.go-btn {
+  width: 100%; background: var(--lime); color: var(--ink);
+  border: none; border-radius: 50px; padding: 20px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(200,241,53,0.3), 0 8px 24px rgba(0,0,0,0.5);
+  transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
+  margin: 8px 0 32px; position:relative; overflow:hidden;
+  touch-action: manipulation; -webkit-appearance: none;
+}
+.go-btn::after {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  border-radius: 50px;
+}
+.go-btn:active { transform: scale(0.96); box-shadow: none; }
+
+/* Result */
+#result { display:none; animation: slideUp 0.5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(30px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.neto-card {
+  background: linear-gradient(135deg, #0d1f12 0%, #0a1520 100%);
+  border: 1px solid rgba(200,241,53,0.25);
+  border-radius: var(--r); padding: 28px 24px;
+  text-align: center; margin-bottom: 12px;
+  position: relative; overflow: hidden;
+}
+.neto-card::before {
+  content:''; position:absolute; bottom:-60px; left:50%;
+  transform:translateX(-50%); width:300px; height:150px;
+  background: radial-gradient(ellipse, rgba(200,241,53,0.12), transparent 70%);
+}
+.neto-eyebrow { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--lime); font-weight:600; margin-bottom:8px; opacity:0.8; }
+.neto-amount { font-family:'Bebas Neue',sans-serif; font-size:64px; letter-spacing:-1px; color:var(--lime); line-height:1; text-shadow:0 0 40px rgba(200,241,53,0.4); }
+.neto-amount .eur { font-size:32px; vertical-align:top; margin-top:10px; display:inline-block; opacity:0.7; }
+.neto-year-tag { display:inline-block; background:rgba(200,241,53,0.12); color:var(--lime); font-size:11px; font-weight:600; padding:4px 12px; border-radius:20px; margin-top:10px; letter-spacing:1px; }
+
+.breakdown-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 6px 8px; margin-bottom: 12px;
+}
+.brow { display:flex; justify-content:space-between; align-items:center; padding:12px 12px; font-size:13px; gap:8px; }
+.brow:not(:last-child) { border-bottom: 1px solid var(--border); }
+.brow-label { color:var(--muted); font-weight:400; flex:1; }
+.brow-val { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:0.5px; color:var(--text); }
+.brow.highlight .brow-label { color:var(--text); font-weight:600; }
+.brow.highlight .brow-val { color:var(--cyan); font-size:18px; }
+.brow.neg .brow-val { color:#f87171; }
+.brow.neg .brow-label::before { content:'−  '; }
+.brow.total .brow-label { color:var(--text); font-weight:600; }
+.brow.total .brow-val { color:var(--orange); font-size:18px; }
+.brow.extras-row .brow-label { color:#c4b5fd; }
+.brow.extras-row .brow-val { color:#c4b5fd; }
+.section-sep { height:1px; background:linear-gradient(90deg,transparent,rgba(200,241,53,0.2),transparent); margin:4px 12px; }
+.extras-sep { height:1px; background:linear-gradient(90deg,transparent,rgba(167,139,250,0.2),transparent); margin:4px 12px; }
+
+.tip {
+  font-size: 11.5px; color: var(--muted); line-height: 1.65;
+  padding: 14px 16px; background: var(--card);
+  border-radius: 12px; border-left: 3px solid rgba(200,241,53,0.3);
+  margin-bottom: 20px;
+}
+.tip strong { color: var(--text); }
+
+/* Toast */
+.toast {
+  position:fixed; bottom:24px; left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--lime); color:var(--ink);
+  padding:13px 28px; border-radius:50px;
+  font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px;
+  transition:transform 0.4s cubic-bezier(.34,1.56,.64,1);
+  z-index:999; white-space:nowrap;
+  box-shadow:0 8px 32px rgba(200,241,53,0.4);
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* Install */
+.install-box {
+  background:linear-gradient(135deg,#1a2540,#0d1a2e);
+  border:1px dashed rgba(200,241,53,0.3);
+  border-radius:var(--r); padding:18px; margin-bottom:24px; display:none;
+}
+.install-box.show { display:block; }
+.install-box h3 { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:1px; color:var(--lime); margin-bottom:6px; }
+.install-box p { font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.5; }
+.ibtn { background:var(--lime); color:var(--ink); border:none; border-radius:50px; padding:12px 24px; font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px; cursor:pointer; width:100%; }
+
+/* Km input inline */
+.km-input {
+  font-family:'Bebas Neue',sans-serif; font-size:17px;
+  color:var(--text); background:var(--ink2);
+  border:1px solid var(--border); border-radius:8px;
+  width:70px; text-align:center; outline:none; padding:4px 6px;
+}
+</style>
+</head>
+<body>
+<div class="orb"></div>
+
+<div class="header">
+  <div class="header-eyebrow">Convenio Colectivo 2026–2029</div>
+  <h1>MI NÓMINA</h1>
+  <div class="header-sub">Calcula tu salario neto al instante</div>
+</div>
+
+<main>
+
+  <div id="installBox" class="install-box">
+    <h3>📲 INSTALAR COMO APP</h3>
+    <p><strong style="color:var(--lime)">iPhone/iPad:</strong> pulsa el botón compartir <span style="font-size:14px">⎋</span> en Safari y elige <em>"Añadir a pantalla de inicio"</em>.<br><br>
+    <strong style="color:var(--lime)">Android:</strong> pulsa el botón de abajo.</p>
+    <button class="ibtn" id="installBtn" style="margin-top:4px">INSTALAR EN ANDROID</button>
+  </div>
+
+  <!-- YEAR -->
+  <div class="slabel">Año del convenio</div>
+  <div class="year-strip">
+    <button class="ybtn on"  onclick="pickYear(2026,this)">2026</button>
+    <button class="ybtn"     onclick="pickYear(2027,this)">2027</button>
+    <button class="ybtn"     onclick="pickYear(2028,this)">2028</button>
+    <button class="ybtn"     onclick="pickYear(2029,this)">2029</button>
+  </div>
+
+  <!-- VARIABLES -->
+  <div class="slabel">Tus variables</div>
+
+  <div class="icard">
+    <!-- Antigüedad -->
+    <div class="irow">
+      <div class="ilabel">
+        Antigüedad
+        <span class="isub">Años trabajados (mín. 3 para trienio)</span>
+      </div>
+      <div class="stepper">
+        <button class="sbtn" onclick="bump('ant',-1)">−</button>
+        <input class="sval" id="v-ant" type="number" value="0" min="0" max="40" onchange="refresh()">
+        <button class="sbtn" onclick="bump('ant',+1)">+</button>
+      </div>
+    </div>
+    <div class="ant-chip off" id="ant-chip">❌ Sin trienio — necesitas al menos 3 años</div>
+
+    <!-- Guardias -->
+    <div class="irow">
+      <div class="ilabel">
+        Días de guardia
+        <span class="isub">Del 16 al 15 del mes · 8h nocturnas c/u</span>
+      </div>
+      <div class="stepper">
+        <button class="sbtn" onclick="bump('guard',-1)">−</button>
+        <input class="sval" id="v-guard" type="number" value="0" min="0" max="31" onchange="refresh()">
+        <button class="sbtn" onclick="bump('guard',+1)">+</button>
+      </div>
+    </div>
+
+    <!-- Guardias extra 24h -->
+    <div class="irow">
+      <div class="ilabel">
+        Guardias extra 24h
+        <span class="isub">24h × hora ord. + 8h nocturnidad (× 0,20)</span>
+      </div>
+      <div class="stepper">
+        <button class="sbtn" onclick="bump('g24',-1)">−</button>
+        <input class="sval" id="v-g24" type="number" value="0" min="0" max="31" onchange="refresh()">
+        <button class="sbtn" onclick="bump('g24',+1)">+</button>
+      </div>
+    </div>
+
+    <!-- Guardias extra 17h -->
+    <div class="irow">
+      <div class="ilabel">
+        Guardias extra 17h
+        <span class="isub">17h × hora ord. + 8h nocturnidad (× 0,20)</span>
+      </div>
+      <div class="stepper">
+        <button class="sbtn" onclick="bump('g17',-1)">−</button>
+        <input class="sval" id="v-g17" type="number" value="0" min="0" max="31" onchange="refresh()">
+        <button class="sbtn" onclick="bump('g17',+1)">+</button>
+      </div>
+    </div>
+
+    <!-- Horas complementarias diurnas -->
+    <div class="irow">
+      <div class="ilabel">
+        Horas complementarias
+        <span class="isub">Del 16 al 15 · a precio de hora ordinaria</span>
+      </div>
+      <div class="stepper">
+        <button class="sbtn" onclick="bump('horas',-1)">−</button>
+        <input class="sval" id="v-horas" type="number" value="0" min="0" max="999" onchange="refresh()">
+        <button class="sbtn" onclick="bump('horas',+1)">+</button>
+      </div>
+    </div>
+
+    <!-- Nocturnidad complementaria -->
+    <div class="irow">
+      <div class="ilabel">
+        Horas nocturnas complementarias
+        <span class="isub">Del 16 al 15 · plus nocturno (hora ord. × 0,20)</span>
+      </div>
+      <div class="stepper">
+        <button class="sbtn" onclick="bump('noct',-1)">−</button>
+        <input class="sval" id="v-noct" type="number" value="0" min="0" max="999" onchange="refresh()">
+        <button class="sbtn" onclick="bump('noct',+1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso período de cómputo -->
+  <div class="notice">
+    📅 <strong>Recuerda:</strong> Las guardias y la nocturnidad complementaria se cuentan del <strong>16 al 15 de cada mes</strong>, no del 1 al 31.
+  </div>
+
+  <!-- IRPF -->
+  <div class="icard">
+    <div class="irow" style="padding-bottom:4px; border-bottom: 1px solid var(--border)">
+      <div class="ilabel">
+        Retención IRPF
+        <span class="isub">Usa el slider o escribe el % manualmente</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <input class="irpf-input" id="irpf-manual" type="number" min="0" max="45" step="0.01" value="13.87"
+          oninput="syncIRPFfromInput(this.value)">
+        <span class="irpf-pct">%</span>
+      </div>
+    </div>
+    <div class="slider-wrap">
+      <input type="range" id="irpf-sl" min="0" max="45" step="0.01" value="13.87"
+        oninput="syncIRPFfromSlider(this.value)">
+    </div>
+  </div>
+
+  <!-- COMPLEMENTOS (extras, compact) -->
+  <div class="slabel">Complementos <span style="font-size:9px;color:var(--purple);letter-spacing:1px">NO TRIBUTAN IRPF</span></div>
+
+  <div class="icard">
+    <div class="extras-header">Desplazamiento y dietas</div>
+
+    <!-- Km -->
+    <div class="irow-sm">
+      <div class="ilabel-sm">
+        Kilómetros de desplazamiento
+        <span style="font-size:10px;color:#5a6a8a;display:block;margin-top:1px">a 0,26 €/km</span>
+      </div>
+      <div class="stepper-sm">
+        <button class="sbtn-sm" onclick="bumpSm('km',-10)">−</button>
+        <input class="sval-sm" id="v-km" type="number" value="0" min="0" max="9999" onchange="refresh()">
+        <button class="sbtn-sm" onclick="bumpSm('km',+10)">+</button>
+      </div>
+    </div>
+
+    <!-- Dietas -->
+    <div class="irow-sm">
+      <div class="ilabel-sm">
+        Dietas de comida
+        <span style="font-size:10px;color:#5a6a8a;display:block;margin-top:1px">importe total en €</span>
+      </div>
+      <div class="stepper-sm">
+        <button class="sbtn-sm" onclick="bumpSm('dieta',-1)">−</button>
+        <input class="sval-sm" id="v-dieta" type="number" value="0" min="0" max="9999" onchange="refresh()">
+        <button class="sbtn-sm" onclick="bumpSm('dieta',+1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="go-btn" onclick="calcular()">CALCULAR MI NÓMINA →</button>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="slabel">Tu resultado</div>
+
+    <div class="neto-card">
+      <div class="neto-eyebrow">Líquido a percibir</div>
+      <div class="neto-amount"><span class="eur">€</span><span id="r-neto">0,00</span></div>
+      <div class="neto-year-tag" id="r-year-tag">AÑO 2026</div>
+    </div>
+
+    <!-- Desglose positivo -->
+    <div class="breakdown-card">
+      <div class="brow highlight">
+        <span class="brow-label">Salario base</span>
+        <span class="brow-val" id="r-base">—</span>
+      </div>
+      <div class="brow" id="rr-ant" style="display:none">
+        <span class="brow-label">Antigüedad (<span id="r-pct-ant">0</span>%)</span>
+        <span class="brow-val" id="r-ant">—</span>
+      </div>
+      <div class="brow">
+        <span class="brow-label">Hora ordinaria mensual</span>
+        <span class="brow-val" id="r-hora">—</span>
+      </div>
+      <div class="brow">
+        <span class="brow-label">Prorrateo 3ª paga</span>
+        <span class="brow-val" id="r-pro">—</span>
+      </div>
+      <div class="brow" id="rr-guard" style="display:none">
+        <span class="brow-label">Nocturnidad guardias (<span id="r-ng">0</span> días × 8h)</span>
+        <span class="brow-val" id="r-guard">—</span>
+      </div>
+      <div class="brow" id="rr-g24" style="display:none">
+        <span class="brow-label">Guardia extra 24h (<span id="r-ng24">0</span>)</span>
+        <span class="brow-val" id="r-g24">—</span>
+      </div>
+      <div class="brow" id="rr-g17" style="display:none">
+        <span class="brow-label">Guardia extra 17h (<span id="r-ng17">0</span>)</span>
+        <span class="brow-val" id="r-g17">—</span>
+      </div>
+      <div class="brow" id="rr-horas" style="display:none">
+        <span class="brow-label">Horas complementarias (<span id="r-nh">0</span>h)</span>
+        <span class="brow-val" id="r-horas">—</span>
+      </div>
+      <div class="brow" id="rr-noct" style="display:none">
+        <span class="brow-label">Noct. complementaria (<span id="r-nnoct">0</span>h)</span>
+        <span class="brow-val" id="r-noct">—</span>
+      </div>
+      <div class="section-sep"></div>
+      <div class="brow highlight">
+        <span class="brow-label">NÓMINA BRUTA (sujeta a deducciones)</span>
+        <span class="brow-val" id="r-bruto">—</span>
+      </div>
+      <!-- Complementos exentos -->
+      <div id="rr-extras-block" style="display:none">
+        <div class="extras-sep"></div>
+        <div class="brow extras-row" id="rr-km-row" style="display:none">
+          <span class="brow-label">Desplazamiento (<span id="r-km-km">0</span> km × 0,26€)</span>
+          <span class="brow-val" id="r-km">—</span>
+        </div>
+        <div class="brow extras-row" id="rr-dieta-row" style="display:none">
+          <span class="brow-label">Dietas de comida</span>
+          <span class="brow-val" id="r-dieta">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deducciones -->
+    <div class="breakdown-card">
+      <div class="brow neg">
+        <span class="brow-label">Contingencias comunes (6,48%)</span>
+        <span class="brow-val" id="r-cont">—</span>
+      </div>
+      <div class="brow neg" id="rr-ihcomp" style="display:none">
+        <span class="brow-label">IRPF horas complementarias (4,70%)</span>
+        <span class="brow-val" id="r-ihcomp">—</span>
+      </div>
+      <div class="brow neg">
+        <span class="brow-label">IRPF (<span id="r-pct-irpf">0</span>%)</span>
+        <span class="brow-val" id="r-irpf">—</span>
+      </div>
+      <div class="section-sep"></div>
+      <div class="brow total">
+        <span class="brow-label">TOTAL DEDUCCIONES</span>
+        <span class="brow-val" id="r-ded">—</span>
+      </div>
+    </div>
+
+    <div class="tip">
+      <strong>ℹ️ Fórmulas aplicadas:</strong><br>
+      • <strong>Hora ordinaria</strong> = (base + antigüedad) × 15 / 1800<br>
+      • <strong>Prorrateo 3ª paga</strong> = (base + antigüedad) / 12<br>
+      • <strong>Horas complementarias</strong> = horas × hora ordinaria<br>
+      • <strong>Nocturnidad guardias</strong> = días × 8h × hora ord. × 0,20<br>
+      • <strong>Guardia extra 24h</strong> = (24h × hora ord.) + (8h × hora ord. × 0,20)<br>
+      • <strong>Guardia extra 17h</strong> = (17h × hora ord.) + (8h × hora ord. × 0,20)<br>
+      • <strong>Noct. complementaria</strong> = horas × hora ord. × 0,20<br>
+      • <strong>Trienio</strong>: desde 3 años (3%), +1%/año, máx. 20%<br>
+      • <strong>Km y dietas</strong>: no sujetos a IRPF ni cotización
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast">✅ NÓMINA CALCULADA</div>
+
+<footer style="position:relative;z-index:1;text-align:center;padding:24px 16px 40px;border-top:1px solid rgba(255,255,255,0.05);margin-top:8px;">
+  <span style="font-size:11px;color:#3a4a6a;font-weight:300;letter-spacing:1.5px;text-transform:uppercase;">Realizada por</span>
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:#3a4a6a;margin-top:3px;">E. Sánchez</div>
+</footer>
+
+<script>
+// ── iOS touch fix: prevent 300ms delay ──
+document.addEventListener('touchstart', function(){}, {passive: true});
+
+// ── Datos base del convenio (salario base anual por año) ──
+const CONV = {
+  2026: { base: 1326.00, cont: 0.0648, irpfH: 0.0470 },
+  2027: { base: 1352.52, cont: 0.0648, irpfH: 0.0470 },
+  2028: { base: 1379.57, cont: 0.0648, irpfH: 0.0470 },
+  2029: { base: 1703.40, cont: 0.0648, irpfH: 0.0470 }
+};
+
+let year = 2026;
+let irpf = 0.1387;
+
+function pickYear(y, btn) {
+  year = y;
+  document.querySelectorAll('.ybtn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  refresh();
+}
+
+function bump(f, d) {
+  const ids = { ant:'v-ant', guard:'v-guard', g24:'v-g24', g17:'v-g17', horas:'v-horas', noct:'v-noct' };
+  const maxs = { ant:40, guard:31, g24:31, g17:31, horas:999, noct:999 };
+  const el = document.getElementById(ids[f]);
+  let v = Math.max(0, Math.min((parseInt(el.value)||0) + d, maxs[f]));
+  el.value = v;
+  if (f==='ant') updateChip();
+  refresh();
+}
+
+function bumpSm(f, d) {
+  const ids = { km:'v-km', dieta:'v-dieta' };
+  const maxs = { km:9999, dieta:9999 };
+  const el = document.getElementById(ids[f]);
+  let v = Math.max(0, Math.min((parseFloat(el.value)||0) + d, maxs[f]));
+  el.value = f==='dieta' ? v.toFixed(2) : v;
+  refresh();
+}
+
+function syncIRPFfromSlider(v) {
+  irpf = parseFloat(v)/100;
+  document.getElementById('irpf-manual').value = parseFloat(v).toFixed(2);
+}
+function syncIRPFfromInput(v) {
+  let val = Math.max(0, Math.min(parseFloat(v)||0, 45));
+  irpf = val/100;
+  document.getElementById('irpf-sl').value = val;
+}
+
+function updateChip() {
+  const v = parseInt(document.getElementById('v-ant').value)||0;
+  const chip = document.getElementById('ant-chip');
+  if (v < 3) {
+    chip.className = 'ant-chip off';
+    chip.textContent = '❌ Sin trienio — necesitas al menos 3 años';
+  } else {
+    const p = Math.min(v, 20);
+    chip.className = 'ant-chip on';
+    chip.textContent = `✅ Trienio activo: ${p}% sobre salario base`;
+  }
+}
+
+function refresh() { updateChip(); }
+
+function fmt(n) { return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; }
+function fmtBig(n) { return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+function calcular() {
+  const d = CONV[year];
+
+  const antY   = parseInt(document.getElementById('v-ant').value)||0;
+  const guards = parseInt(document.getElementById('v-guard').value)||0;
+  const g24    = parseInt(document.getElementById('v-g24').value)||0;
+  const g17    = parseInt(document.getElementById('v-g17').value)||0;
+  const horas  = parseInt(document.getElementById('v-horas').value)||0;
+  const noct   = parseInt(document.getElementById('v-noct').value)||0;
+  const km     = parseFloat(document.getElementById('v-km').value)||0;
+  const dieta  = parseFloat(document.getElementById('v-dieta').value)||0;
+
+  // Antigüedad
+  const pctAnt = antY >= 3 ? Math.min(antY,20)/100 : 0;
+  const iAnt   = d.base * pctAnt;
+
+  // Hora ordinaria = (base + antigüedad) * 15 / 1800
+  const horaOrd = (d.base + iAnt) * 15 / 1800;
+
+  // Prorrateo 3ª paga = (base + antigüedad) / 12
+  const pro3 = (d.base + iAnt) / 12;
+
+  // Plus nocturno = hora ordinaria × 0.20
+  const plusNoct = horaOrd * 0.20;
+
+  // Nocturnidad guardias ordinarias: días × 8h × plus nocturno
+  const iGuard = guards * 8 * plusNoct;
+
+  // Guardias extra 24h: 24h × hora ordinaria + 8h × plus nocturno
+  const iG24diurnas = g24 * 24 * horaOrd;
+  const iG24noct    = g24 * 8  * plusNoct;
+
+  // Guardias extra 17h: 17h × hora ordinaria + 8h × plus nocturno
+  const iG17diurnas = g17 * 17 * horaOrd;
+  const iG17noct    = g17 * 8  * plusNoct;
+
+  // Horas complementarias diurnas: horas × hora ordinaria
+  const iHoras = horas * horaOrd;
+
+  // Nocturnidad complementaria: horas × plus nocturno
+  const iHorasNoct = noct * plusNoct;
+
+  // BRUTO
+  const bruto = d.base + iAnt + horaOrd + pro3 + iGuard + iG24diurnas + iG24noct + iG17diurnas + iG17noct + iHoras + iHorasNoct;
+
+  // Complementos exentos
+  const iKm    = km * 0.26;
+  const iDieta = dieta;
+
+  // Deducciones
+  const cont    = bruto * d.cont;
+  // IRPF 4.70% sobre horas complementarias (diurnas + nocturnas)
+  const irpfHcomp = (iHoras + iG24diurnas + iG17diurnas + iHorasNoct) * d.irpfH;
+  const irpfN   = bruto * irpf;
+  const dedTotal = cont + irpfHcomp + irpfN;
+
+  const neto = bruto - dedTotal + iKm + iDieta;
+
+  // ── Render ──
+  document.getElementById('r-neto').textContent      = fmtBig(neto);
+  document.getElementById('r-year-tag').textContent  = 'AÑO ' + year;
+  document.getElementById('r-base').textContent      = fmt(d.base);
+  document.getElementById('r-hora').textContent      = fmt(horaOrd);
+  document.getElementById('r-pro').textContent       = fmt(pro3);
+  document.getElementById('r-bruto').textContent     = fmt(bruto);
+  document.getElementById('r-cont').textContent      = fmt(cont);
+  document.getElementById('r-irpf').textContent      = fmt(irpfN);
+  document.getElementById('r-pct-irpf').textContent  = (irpf*100).toFixed(2);
+  document.getElementById('r-ded').textContent       = fmt(dedTotal);
+
+  show('rr-ant', pctAnt>0);
+  if (pctAnt>0) {
+    document.getElementById('r-pct-ant').textContent = Math.min(antY,20);
+    document.getElementById('r-ant').textContent = fmt(iAnt);
+  }
+
+  show('rr-guard', guards>0);
+  if (guards>0) {
+    document.getElementById('r-ng').textContent    = guards;
+    document.getElementById('r-guard').textContent = fmt(iGuard);
+  }
+
+
+  show('rr-g24', g24>0);
+  if (g24>0) {
+    document.getElementById('r-ng24').textContent = g24;
+    document.getElementById('r-g24').textContent  = fmt(iG24diurnas + iG24noct);
+  }
+
+  show('rr-g17', g17>0);
+  if (g17>0) {
+    document.getElementById('r-ng17').textContent = g17;
+    document.getElementById('r-g17').textContent  = fmt(iG17diurnas + iG17noct);
+  }
+
+  show('rr-horas', horas>0);
+  if (horas>0) {
+    document.getElementById('r-nh').textContent    = horas;
+    document.getElementById('r-horas').textContent = fmt(iHoras);
+  }
+
+  show('rr-noct', noct>0);
+  if (noct>0) {
+    document.getElementById('r-nnoct').textContent = noct;
+    document.getElementById('r-noct').textContent  = fmt(iHorasNoct);
+  }
+
+  const hasHcomp = horas>0 || noct>0;
+  show('rr-ihcomp', hasHcomp);
+  if (hasHcomp) {
+    document.getElementById('r-ihcomp').textContent = fmt(irpfHcomp);
+  }
+
+  const hasExtras = km>0 || dieta>0;
+  show('rr-extras-block', hasExtras);
+  show('rr-km-row',    km>0);
+  show('rr-dieta-row', dieta>0);
+  if (km>0) {
+    document.getElementById('r-km-km').textContent = km;
+    document.getElementById('r-km').textContent    = fmt(iKm);
+  }
+  if (dieta>0) {
+    document.getElementById('r-dieta').textContent = fmt(iDieta);
+  }
+
+  const res = document.getElementById('result');
+  res.style.display = 'block';
+  res.style.animation = 'none'; void res.offsetWidth; res.style.animation = '';
+
+  toast();
+  setTimeout(() => res.scrollIntoView({behavior:'smooth', block:'nearest'}), 100);
+}
+
+function show(id, vis) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = vis ? 'flex' : 'none';
+}
+
+function toast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── PWA: Android Chrome install prompt ──
+let dp;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); dp = e;
+  document.getElementById('installBox').classList.add('show');
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!dp) return;
+  dp.prompt();
+  const {outcome} = await dp.userChoice;
+  if (outcome==='accepted') document.getElementById('installBox').classList.remove('show');
+  dp=null;
+});
+</script>
+</body>
+</html>
